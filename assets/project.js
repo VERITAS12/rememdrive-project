@@ -3,21 +3,21 @@ const $=s=>document.querySelector(s),all=s=>Array.from(document.querySelectorAll
 const choose=(items,v)=>items.forEach(b=>b.setAttribute('aria-pressed',String(b===v)));
 const zh=()=>document.documentElement.lang==='zh-CN';
 const tr=(e,c)=>zh()?c:e;
-// Set the two public URLs here when they are available.
-const publication={arxiv:'', code:''};
+const publication={arxiv:''};
 const releaseNote=$('#release-note');
 const pending=all('[data-resource]');
 function hideNote(){
  releaseNote.hidden=true;
  pending.forEach(b=>b.setAttribute('aria-expanded','false'));
 }
-function resourceText(key){
- return key==='arxiv'
-  ?tr('arXiv preprint coming soon.','预印本发布后将在这里提供 arXiv 链接。')
-  :tr('Inference code coming soon on GitHub.','推理代码将在 GitHub 上发布。');
+function resourceText(){
+ return tr('arXiv preprint coming soon.','预印本发布后将在这里提供 arXiv 链接。');
 }
 function labelResources(){
- pending.forEach(b=>{b.title=resourceText(b.dataset.resource)});
+ const code=$('#code-link');
+ code.title=tr('Private GitHub repository · Access required','GitHub 私有仓库，需有访问权限');
+ code.setAttribute('aria-label',tr('Code','代码')+' · '+code.title);
+ pending.forEach(b=>{b.title=resourceText()});
  $('.memory-map').setAttribute('aria-label',tr('Illustration of scene and identity memory','场景记忆与身份记忆示意图'));
  $('.art img').alt=tr('An orange car before and after it passes behind a bus on the same street.','同一条街上，橙色小车被大巴遮挡前后的示意图。');
  all('[data-paper]').forEach(b=>{
@@ -39,7 +39,7 @@ pending.forEach(b=>{
   hideNote();
   if(open)return;
   b.setAttribute('aria-expanded','true');
-  releaseNote.textContent=resourceText(b.dataset.resource);
+  releaseNote.textContent=resourceText();
   releaseNote.hidden=false;
   const pos=b.offsetLeft+(b.offsetWidth-releaseNote.offsetWidth)/2;
   releaseNote.style.left=Math.max(0,Math.min(pos,b.offsetParent.clientWidth-releaseNote.offsetWidth))+'px';
